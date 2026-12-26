@@ -5,7 +5,7 @@ kratek kviz (bivanje, aktivnost, izkušnje, otroci, alergije ipd.), aplikacija p
 z njegovimi odgovori, izračuna odstotek ujemanja in izpiše, kaj se ujema in na kaj mora biti pozoren.
 
 Projekt je izdelan pri predmetu Spletne aplikacije. Frontend je narejen v Reactu, backend pa je
-Express strežnik z bazo SQLite, v kateri je 164 pasem, uporabniki in rezultati kvizov.
+Express strežnik z bazo SQLite, v kateri je 164 pasem, uporabniki, rezultati kvizov in priljubljene pasme.
 
 ![Domača stran](docs/slike/01-domov.jpg)
 
@@ -32,11 +32,12 @@ Narejeno:
 - [x] dodajanje, urejanje in brisanje pasem (shrani se v bazo)
 - [x] registracija in prijava (zgoščena gesla, seje z žetonom)
 - [x] shranjevanje rezultatov kviza in zgodovina kvizov za prijavljene uporabnike
+- [x] priljubljene pasme (srček na kartici, seznam na svoji strani)
 
 Načrtovano:
 
 - [ ] administratorska vloga (samo administrator ureja in briše pasme)
-- [ ] priljubljene pasme in primerjava dveh pasem
+- [ ] primerjava pasem
 - [ ] nalaganje lastnih fotografij
 
 ## Strani
@@ -50,6 +51,7 @@ Načrtovano:
 | `/pasme/:id/uredi` | Urejanje pasme | obrazec, izpolnjen s podatki pasme (samo prijavljeni) |
 | `/kviz` | Kviz | vprašanja o načinu življenja |
 | `/rezultati` | Rezultati | najbolj in najmanj primerne pasme, zgodovina kvizov |
+| `/priljubljene` | Priljubljene | shranjene pasme (samo prijavljeni) |
 | `/prijava` | Prijava | obrazec za prijavo |
 | `/registracija` | Registracija | obrazec za registracijo |
 | `*` | 404 | stran za neobstoječe naslove |
@@ -64,7 +66,7 @@ server/           backend
 └── seed/         začetni podatki za bazo (pasme, kategorije)
 src/              frontend
 ├── api.js        zahteve na strežnik
-├── context/      globalno stanje (podatki iz baze, prijavljeni uporabnik)
+├── context/      globalno stanje (podatki iz baze, prijavljeni uporabnik, priljubljene)
 ├── components/   komponente (Button, BreedCard, InputField, Header ...)
 ├── data/         vprašanja kviza in oznake za prikaz
 ├── layouts/      skupna postavitev (Layout z glavo, nogo in Outlet)

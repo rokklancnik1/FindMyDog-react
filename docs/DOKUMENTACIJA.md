@@ -31,7 +31,7 @@ razvrsti pasme po ujemanju. Pri vsaki pasmi izpiše, kaj se ujema in na kaj mora
 
 Poleg kviza aplikacija vsebuje seznam vseh pasem z iskanjem in filtri, stran s podrobnostmi
 pasme, dodajanje, urejanje in brisanje pasem, registracijo in prijavo ter zgodovino rešenih kvizov
-za prijavljene uporabnike. Vsi podatki so shranjeni v bazi.
+in priljubljene pasme za prijavljene uporabnike. Vsi podatki so shranjeni v bazi.
 
 ## 2. Tehnologije
 
@@ -75,9 +75,9 @@ FindMyDog-react/
 │   └── seed/               začetni podatki (pasme.json, kategorije.json)
 ├── src/
 │   ├── api.js              vse fetch zahteve na strežnik
-│   ├── context/            PodatkiProvider (pasme, kategorije), AuthProvider (prijava)
+│   ├── context/            PodatkiProvider (pasme, kategorije), AuthProvider (prijava), PriljubljeneProvider
 │   ├── assets/             logo.svg, pes-placeholder.svg
-│   ├── components/         19 komponent
+│   ├── components/         20 komponent
 │   ├── data/               vprašanja kviza in oznake za prikaz (ne spreminjajo se)
 │   ├── layouts/            Layout.jsx (glava, Outlet, noga, nalaganje)
 │   ├── pages/              10 strani
@@ -98,12 +98,13 @@ nobenega dodatnega programa. Celotna baza je ena datoteka, `baza/findmydog.db`.
 Ob prvem zagonu strežnik ustvari tabele (`CREATE TABLE IF NOT EXISTS`). Če je tabela `pasme`
 prazna, jo napolni z začetnimi podatki iz `server/seed/` (164 pasem, 8 kategorij). Ukaz
 `npm run db:reset` pasme in kategorije ponastavi na začetno stanje. Uporabniški računi ostanejo,
-rezultati kvizov se izbrišejo.
+rezultati kvizov in priljubljene pasme se izbrišejo.
 
 ### Tabele
 
 ```
-kategorije 1 ──── * pasme 1 ──── * rezultati * ──── 1 uporabniki 1 ──── * seje
+kategorije 1 ──── * pasme 1 ──── * rezultati    * ──── 1 uporabniki 1 ──── * seje
+                    pasme 1 ──── * priljubljene * ──── 1 uporabniki
 ```
 
 **kategorije**
@@ -158,6 +159,17 @@ Višja ocena pomeni več te lastnosti (npr. `lajanje = 5` pomeni, da pes veliko 
 | `odstotek` | INTEGER | odstotek ujemanja najboljše pasme |
 | `datum` | TEXT | |
 
+**priljubljene**
+
+| Stolpec | Tip | Opis |
+| --- | --- | --- |
+| `uporabnik_id` | INTEGER, PK, FK → uporabniki | `ON DELETE CASCADE` |
+| `pasma_id` | TEXT, PK, FK → pasme | `ON DELETE CASCADE` |
+| `dodano` | TEXT | po tem stolpcu je urejen seznam (najnovejše najprej) |
+
+Tabela povezuje uporabnike in pasme (razmerje več proti več). Primarni ključ sta oba stolpca skupaj,
+zato uporabnik iste pasme ne more dodati dvakrat.
+
 ### Izvor podatkov
 
 V začetnih podatkih so vse pasme, za katere ima Dog CEO fotografije. Izpuščeni so le divji psi
@@ -183,6 +195,9 @@ Vse poti se začnejo z `/api`. Podatki se pošiljajo in vračajo v obliki JSON. 
 | GET | `/api/jaz` | da | trenutno prijavljeni uporabnik | 200, 401 |
 | GET | `/api/rezultati` | da | zadnjih 20 kvizov uporabnika | 200, 401 |
 | POST | `/api/rezultati` | da | shrani rezultat kviza | 201, 400, 401 |
+| GET | `/api/priljubljene` | da | oznake (`id`) priljubljenih pasem uporabnika | 200, 401 |
+| PUT | `/api/priljubljene/:pasmaId` | da | dodaj pasmo med priljubljene | 204, 401, 404 |
+| DELETE | `/api/priljubljene/:pasmaId` | da | odstrani pasmo iz priljubljenih | 204, 401 |
 
 Primer: `GET /api/pasme?iskanje=terier&velikost=majhen&razvrsti=energija` se na strežniku pretvori v
 
@@ -212,7 +227,7 @@ Na strani React so vse zahteve v datoteki `src/api.js`. Funkcija `zahteva()` dod
 Ob zagonu aplikacije `AuthProvider` s klicem `GET /api/jaz` preveri, ali je shranjeni žeton še veljaven.
 
 Brez prijave lahko uporabnik brska po pasmah in rešuje kviz. Za dodajanje, urejanje in brisanje
-pasem ter za shranjevanje rezultatov v bazo mora biti prijavljen.
+pasem ter za shranjevanje rezultatov in priljubljenih pasem v bazo mora biti prijavljen.
 
 ## 7. Usmerjanje (React Router)
 
@@ -227,6 +242,7 @@ Vse poti so definirane v `src/App.jsx` in gnezdene v skupno postavitev `Layout` 
 | `/pasme/:id/uredi` | `PasmaObrazec` | urejanje pasme (dinamična pot, samo prijavljeni) |
 | `/kviz` | `Kviz` | vprašanja |
 | `/rezultati` | `Rezultati` | rezultati zadnjega kviza in zgodovina kvizov |
+| `/priljubljene` | `Priljubljene` | priljubljene pasme (samo prijavljeni) |
 | `/prijava` | `Prijava` | prijava |
 | `/registracija` | `Registracija` | registracija |
 | `*` | `NeObstaja` | stran 404 |
@@ -246,10 +262,15 @@ zapomni, kam se vrniti (`state.nazaj`).
 | --- | --- | --- |
 | `PodatkiProvider` | `usePodatki()` | `pasme`, `kategorije`, `nalaganje`, `napaka`, `osvezi()` |
 | `AuthProvider` | `useAuth()` | `uporabnik`, `preverjanje`, `prijava()`, `registracija()`, `odjava()` |
+| `PriljubljeneProvider` | `usePriljubljene()` | `priljubljene`, `nalozeno`, `napaka`, `nastavi()` |
 
 `PodatkiProvider` ob zagonu naloži vse pasme in kategorije (kviz potrebuje vse pasme naenkrat).
 Po vsaki spremembi (dodajanje, urejanje, brisanje) se pokliče `osvezi()`. Med nalaganjem `Layout`
 prikaže »Nalagam podatke iz baze...«, če strežnik ne odgovori, pa sporočilo z gumbom »Poskusi znova«.
+
+`PriljubljeneProvider` po prijavi naloži oznake priljubljenih pasem, zato se srček na vseh straneh
+spremeni hkrati. Ob kliku na srček `nastavi()` najprej pošlje zahtevo na strežnik, srček pa se
+spremeni šele, ko strežnik potrdi, da je sprememba shranjena.
 
 ### Ponovno uporabne komponente (podatke dobijo prek props)
 
@@ -257,6 +278,7 @@ prikaže »Nalagam podatke iz baze...«, če strežnik ne odgovori, pa sporočil
 | --- | --- | --- |
 | `Button` | `children`, `to`, `variant` (`primary`, `ghost`, `danger`, `link`), `size` (`sm`, `lg`), `block`, `type` | Gumb. Če dobi `to`, se izriše kot povezava (`Link`). |
 | `BreedCard` | `pasma`, `odstotek`, `uvrstitev`, `besedilo` | Kartica pasme v mreži. |
+| `FavoriteButton` | `pasma`, `napis` | Srček za priljubljene. Z `napis` je gumb z besedilom. Neprijavljenega uporabnika pošlje na prijavo. |
 | `BreedImage` | `src`, `alt`, `className`, `eager` | Slika pasme. Če slike ni ali se ne naloži, prikaže nadomestno. |
 | `InputField` | `id`, `label`, `error`, `hint`, `required`, `as` | Vnosno polje z oznako, namigom in prostorom za napako. |
 | `SelectField` | `id`, `label`, `options`, `placeholder`, `error`, `required` | Spustni seznam z oznako. |
@@ -371,7 +393,11 @@ Slog je napisan po pristopu **mobile-first**:
 | Brisanje pasme | potrditev, nato `GET /api/pasme/:id` vrne 404 |
 | Iskanje »ovčar« | 10 zadetkov iz baze |
 | Kviz kot prijavljen uporabnik | rezultat shranjen, viden pod »Moji prejšnji kvizi« |
-| Odjava | žeton izbrisan, v glavi spet »Prijava« |
+| Srček na kartici in na strani pasme | pasma shranjena v bazo, po osvežitvi strani je srček še vedno poln |
+| Stran »Moje priljubljene pasme« | prikaže shranjene pasme, klik na srček pasmo odstrani |
+| Srček brez prijave | preusmeritev na prijavo |
+| Priljubljene dveh uporabnikov | vsak vidi samo svoje |
+| Odjava | žeton izbrisan, v glavi spet »Prijava«, srčki so prazni |
 | Neprijavljen uporabnik na `/pasme/nova` | prikaže se poziv k prijavi |
 | Napačno geslo | »Napačen e-poštni naslov ali geslo.« |
 | Širine 375, 768, 1280 px | postavitev pravilna |
@@ -389,7 +415,7 @@ Načrtovano:
 
 - administratorska vloga (samo administrator ureja in briše pasme),
 - potek seje po določenem času,
-- priljubljene pasme in primerjava dveh pasem,
+- primerjava pasem,
 - nalaganje lastnih fotografij.
 
 ## 15. Posnetki zaslona
@@ -413,6 +439,10 @@ Načrtovano:
 **Rezultati kviza**
 
 ![Rezultati](slike/05-rezultati.jpg)
+
+**Priljubljene pasme**
+
+![Priljubljene pasme](slike/10-priljubljene.jpg)
 
 **Obrazec za dodajanje pasme z napakami**
 
