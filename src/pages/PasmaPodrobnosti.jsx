@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
-import { pasme } from "../data/pasme";
-import { kategorije, oznakeLastnosti } from "../data/kategorije";
+import { usePodatki } from "../context/konteksti";
+import { oznakeLastnosti } from "../data/kategorije";
 import { preberiOdgovore, razvrstiPasme } from "../utils/ujemanje";
 import BreedImage from "../components/BreedImage";
 import StatBar from "../components/StatBar";
@@ -14,6 +14,7 @@ import FormMessage from "../components/FormMessage";
 
 export default function PasmaPodrobnosti() {
   const { id } = useParams();
+  const { pasme, kategorije } = usePodatki();
   const [sporocilo, setSporocilo] = useState("");
   const pasma = pasme.find((p) => p.id === id);
 
@@ -28,7 +29,7 @@ export default function PasmaPodrobnosti() {
 
   const kategorija = kategorije.find((k) => k.id === pasma.kategorija);
   const odgovori = preberiOdgovore();
-  const ujemanje = odgovori ? razvrstiPasme(odgovori).find((r) => r.pasma.id === pasma.id) : null;
+  const ujemanje = odgovori ? razvrstiPasme(odgovori, pasme).find((r) => r.pasma.id === pasma.id) : null;
   const podobne = pasme.filter((p) => p.kategorija === pasma.kategorija && p.id !== pasma.id).slice(0, 3);
 
   return (
@@ -59,7 +60,7 @@ export default function PasmaPodrobnosti() {
           <dl className="facts">
             <div className="fact"><dt>Izvor</dt><dd>{pasma.izvor}</dd></div>
             <div className="fact"><dt>Teža</dt><dd>{pasma.teza}</dd></div>
-            <div className="fact"><dt>Življenjska doba</dt><dd>{pasma.zivljenjskaDoba}</dd></div>
+            <div className="fact"><dt>Življenjska doba</dt><dd>{pasma.zivljenjskaDoba || "ni podatka"}</dd></div>
             <div className="fact"><dt>Velikost</dt><dd>{pasma.lastnosti.velikost}/5</dd></div>
           </dl>
 
@@ -92,7 +93,7 @@ export default function PasmaPodrobnosti() {
 
           <div className="detail-actions">
             <Button to={`/pasme/${pasma.id}/uredi`}>Uredi</Button>
-            <Button variant="danger" onClick={() => setSporocilo("Brisanje še ne deluje, ker aplikacija še ni povezana z bazo.")}>
+            <Button variant="danger" onClick={() => setSporocilo("Brisanje še ne deluje.")}>
               Izbriši
             </Button>
             <Button to="/pasme" variant="ghost">Nazaj</Button>

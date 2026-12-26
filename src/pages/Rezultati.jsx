@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { vprasanja } from "../data/vprasanja";
 import { oznakeLastnosti } from "../data/kategorije";
 import { preberiOdgovore, razvrstiPasme } from "../utils/ujemanje";
+import { usePodatki } from "../context/konteksti";
 import PageHeader from "../components/PageHeader";
 import Section from "../components/Section";
 import BreedCard from "../components/BreedCard";
@@ -15,10 +16,11 @@ import EmptyState from "../components/EmptyState";
 const prikazaneLastnosti = ["energija", "ucljivost", "otroci", "stanovanje", "nega", "izpadanje"];
 
 export default function Rezultati() {
+  const { pasme } = usePodatki();
   const [odgovori] = useState(preberiOdgovore);
-  const lestvica = useMemo(() => (odgovori ? razvrstiPasme(odgovori) : []), [odgovori]);
+  const lestvica = useMemo(() => (odgovori && pasme.length ? razvrstiPasme(odgovori, pasme) : []), [odgovori, pasme]);
 
-  if (!odgovori) {
+  if (!lestvica.length) {
     return (
       <EmptyState naslov="Ni še rezultatov" naslovniNivo={1}>
         <p>Rezultati se prikažejo, ko rešiš kviz.</p>

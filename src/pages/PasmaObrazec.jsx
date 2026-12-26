@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams } from "react-router";
-import { pasme } from "../data/pasme";
-import { kategorije, oznakeLastnosti } from "../data/kategorije";
+import { usePodatki } from "../context/konteksti";
+import { oznakeLastnosti } from "../data/kategorije";
 import PageHeader from "../components/PageHeader";
 import InputField from "../components/InputField";
 import SelectField from "../components/SelectField";
@@ -33,6 +33,7 @@ function preveri(p) {
 
 // Notranji obrazec – ob menjavi pasme (key) se stanje ponastavi
 function Obrazec({ obstojeca }) {
+  const { kategorije } = usePodatki();
   const [podatki, setPodatki] = useState(obstojeca ?? prazniPodatki);
   const [napake, setNapake] = useState({});
   const [stanje, setStanje] = useState(null);
@@ -54,7 +55,7 @@ function Obrazec({ obstojeca }) {
       {stanje === "napaka" && <FormMessage type="error">Obrazec vsebuje napake. Preveri označena polja.</FormMessage>}
       {stanje === "uspeh" && (
         <FormMessage type="success">
-          Podatki so pravilni. Shranjevanje bo delovalo, ko bo aplikacija povezana z bazo.
+          Podatki so pravilni. Shranjevanje v bazo še ne deluje.
         </FormMessage>
       )}
 
@@ -124,6 +125,7 @@ function Obrazec({ obstojeca }) {
 
 export default function PasmaObrazec() {
   const { id } = useParams();
+  const { pasme } = usePodatki();
   const obstojeca = id ? pasme.find((p) => p.id === id) : null;
 
   if (id && !obstojeca) {

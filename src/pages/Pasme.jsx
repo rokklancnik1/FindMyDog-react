@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { pasme } from "../data/pasme";
+import { usePodatki } from "../context/konteksti";
 import { velikostPasme } from "../utils/ujemanje";
 import PageHeader from "../components/PageHeader";
 import SearchFilter from "../components/SearchFilter";
@@ -10,9 +10,10 @@ import Button from "../components/Button";
 const zacetniFiltri = { iskanje: "", kategorija: "", velikost: "", razvrsti: "naziv" };
 
 export default function Pasme() {
+  const { pasme } = usePodatki();
   const [filtri, setFiltri] = useState(zacetniFiltri);
 
-  // Filtriranje zaenkrat poteka na testnih podatkih, kasneje bo poizvedba na bazo.
+  // Filtriranje zaenkrat poteka v brskalniku, kasneje bo poizvedba na bazo.
   const iskanje = filtri.iskanje.trim().toLowerCase();
   const prikazane = pasme
     .filter((p) => p.naziv.toLowerCase().includes(iskanje))
