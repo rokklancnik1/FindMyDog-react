@@ -232,6 +232,12 @@ main.container { flex: 1; padding-top: var(--sp-6); padding-bottom: var(--sp-8);
 .stat-bar-fill { height: 100%; background: var(--c-primary); border-radius: var(--radius-pill); animation: napolni 1s ease both; transform-origin: left; }
 @keyframes napolni { from { transform: scaleX(0); } }
 
+/* ---------- iskanje in filtri ---------- */
+.filters { background: var(--c-surface); padding: var(--sp-4); border-radius: var(--radius); box-shadow: var(--shadow); display: grid; gap: var(--sp-3); margin-bottom: var(--sp-5); }
+.filters .field { margin: 0; }
+.results-count { margin-bottom: var(--sp-4); font-weight: 700; color: var(--c-text-soft); }
+.list-top { display: flex; flex-wrap: wrap; gap: var(--sp-3); justify-content: space-between; align-items: center; margin-bottom: var(--sp-4); }
+
 /* ---------- obrazci ---------- */
 .form-card { background: var(--c-surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: var(--sp-5); max-width: 720px; margin: 0 auto; }
 .form-card--narrow { max-width: 460px; }

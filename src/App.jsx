@@ -1,6 +1,7 @@
 import { Routes, Route } from "react-router";
 import Layout from "./layouts/Layout";
 import Domov from "./pages/Domov";
+import Pasme from "./pages/Pasme";
 import Kviz from "./pages/Kviz";
 import Rezultati from "./pages/Rezultati";
 import NeObstaja from "./pages/NeObstaja";
@@ -10,6 +11,7 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Domov />} />
+        <Route path="pasme" element={<Pasme />} />
         <Route path="kviz" element={<Kviz />} />
         <Route path="rezultati" element={<Rezultati />} />
         <Route path="*" element={<NeObstaja />} />
