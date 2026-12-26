@@ -218,6 +218,20 @@ main.container { flex: 1; padding-top: var(--sp-6); padding-bottom: var(--sp-8);
 .card-head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); }
 .card h3 { font-size: 1.2rem; }
 .card-text { font-size: 0.92rem; color: var(--c-text-soft); }
+.card-wrap { position: relative; display: grid; }
+
+/* ---------- srček za priljubljene ---------- */
+.favorite { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.favorite--card { position: absolute; top: var(--sp-2); right: var(--sp-2); flex-direction: column; align-items: flex-end; }
+.favorite-btn svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.favorite-btn.izbrana svg { fill: var(--c-danger); stroke: var(--c-danger); }
+.favorite-btn--icon {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92); box-shadow: var(--shadow); cursor: pointer; transition: transform var(--transition);
+}
+.favorite-btn--icon:hover { transform: scale(1.1); }
+.favorite-btn--icon:focus-visible { border-radius: 50%; }
+.favorite-error { background: var(--c-danger-bg); color: var(--c-danger); font-size: var(--fs-sm); font-weight: 700; padding: var(--sp-1) var(--sp-2); border-radius: var(--radius-sm); }
 
 /* ---------- krog ujemanja in stolpci ---------- */
 .ring {
@@ -337,6 +351,7 @@ legend { font-family: var(--font-head); font-weight: 600; padding: 0 var(--sp-2)
 .winner-body { padding: var(--sp-5); display: grid; gap: var(--sp-4); }
 .winner-title { display: flex; justify-content: space-between; gap: var(--sp-3); align-items: flex-start; }
 .winner-title h2 { font-size: var(--fs-2xl); }
+.winner-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
 .reasons { display: grid; gap: var(--sp-4); }
 .reasons h3 { font-size: 1rem; margin-bottom: var(--sp-2); }
 .reasons li { padding-top: var(--sp-1); padding-bottom: var(--sp-1); font-size: 0.95rem; }

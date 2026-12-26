@@ -9,6 +9,7 @@ import PageHeader from "../components/PageHeader";
 import Section from "../components/Section";
 import BreedCard from "../components/BreedCard";
 import BreedImage from "../components/BreedImage";
+import FavoriteButton from "../components/FavoriteButton";
 import MatchRing from "../components/MatchRing";
 import StatBar from "../components/StatBar";
 import Tag from "../components/Tag";
@@ -132,8 +133,9 @@ export default function Rezultati() {
               </ul>
             </div>
           </div>
-          <div>
+          <div className="winner-actions">
             <Button to={`/pasme/${p.id}`}>Več o pasmi</Button>
+            <FavoriteButton key={p.id} pasma={p} napis />
           </div>
         </div>
       </article>

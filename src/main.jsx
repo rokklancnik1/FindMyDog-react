@@ -5,13 +5,16 @@ import "./index.css";
 import App from "./App.jsx";
 import PodatkiProvider from "./context/PodatkiProvider.jsx";
 import AuthProvider from "./context/AuthProvider.jsx";
+import PriljubljeneProvider from "./context/PriljubljeneProvider.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
         <PodatkiProvider>
-          <App />
+          <PriljubljeneProvider>
+            <App />
+          </PriljubljeneProvider>
         </PodatkiProvider>
       </AuthProvider>
     </BrowserRouter>

@@ -9,6 +9,7 @@ import StatBar from "../components/StatBar";
 import MatchRing from "../components/MatchRing";
 import Button from "../components/Button";
 import BreedCard from "../components/BreedCard";
+import FavoriteButton from "../components/FavoriteButton";
 import Section from "../components/Section";
 import EmptyState from "../components/EmptyState";
 import FormMessage from "../components/FormMessage";
@@ -72,6 +73,9 @@ export default function PasmaPodrobnosti() {
             {ujemanje && <MatchRing odstotek={ujemanje.odstotek} />}
           </div>
           <p className="detail-lead">{pasma.opis}</p>
+          <div className="mb">
+            <FavoriteButton key={pasma.id} pasma={pasma} napis />
+          </div>
 
           <dl className="facts">
             <div className="fact"><dt>Izvor</dt><dd>{pasma.izvor}</dd></div>

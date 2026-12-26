@@ -65,4 +65,8 @@ export const api = {
 
   rezultati: () => zahteva("/rezultati"),
   shraniRezultat: (r) => zahteva("/rezultati", { metoda: "POST", podatki: r }),
+
+  priljubljene: () => zahteva("/priljubljene"),
+  dodajPriljubljeno: (id) => zahteva(`/priljubljene/${encodeURIComponent(id)}`, { metoda: "PUT" }),
+  odstraniPriljubljeno: (id) => zahteva(`/priljubljene/${encodeURIComponent(id)}`, { metoda: "DELETE" }),
 };
