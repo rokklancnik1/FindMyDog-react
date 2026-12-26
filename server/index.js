@@ -1,5 +1,7 @@
 // REST API za FindMyDog (Express + SQLite)
 import express from "express";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import db, { LASTNOSTI, napolni, vPasmo } from "./db.js";
 import { preberiUporabnika, preveriGeslo, ustvariSejo, zahtevajPrijavo, zgosti } from "./avtentikacija.js";
 
@@ -200,6 +202,14 @@ app.post("/api/rezultati", zahtevajPrijavo, (req, res) => {
 
 // neznana pot API-ja
 app.use("/api", (_req, res) => res.status(404).json({ napaka: "Pot ne obstaja." }));
+
+// ---------- produkcija: strežnik postreže še zgrajeno aplikacijo (npm run build) ----------
+
+const dist = fileURLToPath(new URL("../dist", import.meta.url));
+if (existsSync(dist)) {
+  app.use(express.static(dist));
+  app.get("/{*pot}", (_req, res) => res.sendFile(`${dist}/index.html`));
+}
 
 // napake, ki jih nismo predvideli
 app.use((err, _req, res, _next) => {
