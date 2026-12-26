@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router";
-import { usePodatki } from "../context/konteksti";
+import { Link, useNavigate, useParams } from "react-router";
+import { api } from "../api";
+import { useAuth, usePodatki } from "../context/konteksti";
 import { oznakeLastnosti } from "../data/kategorije";
 import { preberiOdgovore, razvrstiPasme } from "../utils/ujemanje";
 import BreedImage from "../components/BreedImage";
@@ -14,8 +15,11 @@ import FormMessage from "../components/FormMessage";
 
 export default function PasmaPodrobnosti() {
   const { id } = useParams();
-  const { pasme, kategorije } = usePodatki();
-  const [sporocilo, setSporocilo] = useState("");
+  const navigate = useNavigate();
+  const { pasme, kategorije, osvezi } = usePodatki();
+  const { uporabnik } = useAuth();
+  // stanje brisanja si zapomni, za katero pasmo velja, da ne ostane ob prehodu na drugo pasmo
+  const [brisanje, setBrisanje] = useState({ id: null, korak: null, napaka: "" });
   const pasma = pasme.find((p) => p.id === id);
 
   if (!pasma) {
@@ -27,10 +31,22 @@ export default function PasmaPodrobnosti() {
     );
   }
 
+  const b = brisanje.id === id ? brisanje : { korak: null, napaka: "" };
   const kategorija = kategorije.find((k) => k.id === pasma.kategorija);
   const odgovori = preberiOdgovore();
   const ujemanje = odgovori ? razvrstiPasme(odgovori, pasme).find((r) => r.pasma.id === pasma.id) : null;
   const podobne = pasme.filter((p) => p.kategorija === pasma.kategorija && p.id !== pasma.id).slice(0, 3);
+
+  const izbrisi = async () => {
+    setBrisanje({ id, korak: "poteka", napaka: "" });
+    try {
+      await api.izbrisiPasmo(id);
+      await osvezi();
+      navigate("/pasme", { replace: true });
+    } catch (e) {
+      setBrisanje({ id, korak: null, napaka: e.message });
+    }
+  };
 
   return (
     <>
@@ -44,7 +60,7 @@ export default function PasmaPodrobnosti() {
 
       <article className="detail">
         <div className="detail-img">
-          <BreedImage src={pasma.slika} alt={`Fotografija pasme ${pasma.naziv}`} eager />
+          <BreedImage key={pasma.id} src={pasma.slika} alt={`Fotografija pasme ${pasma.naziv}`} eager />
         </div>
 
         <div>
@@ -91,15 +107,33 @@ export default function PasmaPodrobnosti() {
             </div>
           </div>
 
-          <div className="detail-actions">
-            <Button to={`/pasme/${pasma.id}/uredi`}>Uredi</Button>
-            <Button variant="danger" onClick={() => setSporocilo("Brisanje še ne deluje.")}>
-              Izbriši
-            </Button>
-            <Button to="/pasme" variant="ghost">Nazaj</Button>
-          </div>
+          {b.korak === "potrdi" ? (
+            <div className="panel mt-sm" role="alertdialog" aria-labelledby="potrdi-brisanje">
+              <p id="potrdi-brisanje"><strong>Res želiš izbrisati pasmo {pasma.naziv}?</strong> Tega ni mogoče razveljaviti.</p>
+              <div className="detail-actions">
+                <Button variant="danger" onClick={izbrisi}>Da, izbriši</Button>
+                <Button variant="ghost" onClick={() => setBrisanje({ id, korak: null, napaka: "" })}>Prekliči</Button>
+              </div>
+            </div>
+          ) : (
+            <div className="detail-actions">
+              <Button to={`/pasme/${pasma.id}/uredi`}>Uredi</Button>
+              <Button
+                variant="danger"
+                disabled={b.korak === "poteka"}
+                onClick={() =>
+                  uporabnik
+                    ? setBrisanje({ id, korak: "potrdi", napaka: "" })
+                    : setBrisanje({ id, korak: null, napaka: "Za brisanje pasme se moraš prijaviti." })
+                }
+              >
+                {b.korak === "poteka" ? "Brišem..." : "Izbriši"}
+              </Button>
+              <Button to="/pasme" variant="ghost">Nazaj</Button>
+            </div>
+          )}
           <div className="mt-sm">
-            <FormMessage type="info">{sporocilo}</FormMessage>
+            <FormMessage type="error">{b.napaka}</FormMessage>
           </div>
         </div>
       </article>
