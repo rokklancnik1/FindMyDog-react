@@ -1,0 +1,91 @@
+/* =========================================================
+   FindMyDog – globalni slog (mobile-first)
+   ========================================================= */
+:root {
+  /* barve */
+  --c-bg: #fff8ef;
+  --c-bg-alt: #ffefdc;
+  --c-surface: #ffffff;
+  --c-text: #3d2a1e;
+  --c-text-soft: #6b4f3c;
+  --c-primary: #f28c38;
+  --c-primary-dark: #b85712;
+  --c-primary-light: #fff1e3;
+  --c-accent: #1f7a70;
+  --c-danger: #c0392b;
+  --c-danger-bg: #fdecea;
+  --c-success: #1e7a46;
+  --c-success-bg: #e6f6ec;
+  --c-border: #eadccd;
+  --c-focus: #1f6feb;
+
+  /* pisave */
+  --font-head: "Fredoka", "Trebuchet MS", sans-serif;
+  --font-body: "Nunito", system-ui, sans-serif;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.15rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: 2rem;
+  --fs-3xl: clamp(2.2rem, 6vw, 3.6rem);
+
+  /* razmiki */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4rem;
+
+  /* ostalo */
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
+  --shadow: 0 2px 8px rgba(61, 42, 30, 0.08);
+  --shadow-lg: 0 6px 20px rgba(61, 42, 30, 0.14);
+  --transition: 0.2s ease;
+  --container: 1200px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  line-height: 1.55;
+  color: var(--c-text);
+  background: var(--c-bg);
+  -webkit-font-smoothing: antialiased;
+}
+img { display: block; max-width: 100%; }
+h1, h2, h3, h4 { font-family: var(--font-head); line-height: 1.15; font-weight: 600; }
+a { color: var(--c-primary-dark); transition: color var(--transition); }
+a:hover { color: var(--c-text); }
+button, input, select, textarea { font: inherit; color: inherit; }
+ul { padding: 0; list-style: none; }
+
+/* vidni fokus za tipkovnico */
+:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+main:focus { outline: none; }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.skip-link {
+  position: absolute; left: var(--sp-4); top: -100px; z-index: 100;
+  background: var(--c-text); color: #fff; padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--radius-sm); transition: top var(--transition);
+}
+.skip-link:focus { top: var(--sp-4); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
