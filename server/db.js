@@ -34,6 +34,21 @@ db.exec(`
     ${LASTNOSTI.map((l) => `${l} INTEGER NOT NULL CHECK (${l} BETWEEN 1 AND 5)`).join(",\n    ")},
     ustvarjeno       TEXT NOT NULL DEFAULT (datetime('now'))
   );
+
+  CREATE TABLE IF NOT EXISTS uporabniki (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    ime         TEXT NOT NULL,
+    email       TEXT NOT NULL UNIQUE,
+    geslo_hash  TEXT NOT NULL,
+    vloga       TEXT NOT NULL DEFAULT 'uporabnik',
+    ustvarjen   TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
+  CREATE TABLE IF NOT EXISTS seje (
+    zeton         TEXT PRIMARY KEY,
+    uporabnik_id  INTEGER NOT NULL REFERENCES uporabniki(id) ON DELETE CASCADE,
+    ustvarjena    TEXT NOT NULL DEFAULT (datetime('now'))
+  );
 `);
 
 // Ob prvem zagonu bazo napolni z začetnimi podatki iz mape seed

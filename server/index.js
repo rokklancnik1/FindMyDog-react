@@ -1,6 +1,7 @@
 // REST API za FindMyDog (Express + SQLite)
 import express from "express";
 import db, { napolni, vPasmo } from "./db.js";
+import { preberiUporabnika, preveriGeslo, ustvariSejo, zahtevajPrijavo, zgosti } from "./avtentikacija.js";
 
 // vite.config.js preusmerja /api na ta port
 const PORT = Number(process.env.API_PORT ?? 3001);
@@ -12,6 +13,7 @@ app.use((req, _res, next) => {
   req.body ??= {};
   next();
 });
+app.use(preberiUporabnika);
 
 const dodanih = napolni();
 if (dodanih) console.log(`Baza je bila prazna, dodanih ${dodanih} pasem.`);
@@ -56,6 +58,52 @@ app.get("/api/pasme/:id", (req, res) => {
   const v = db.prepare("SELECT * FROM pasme WHERE id = ?").get(req.params.id);
   if (!v) return res.status(404).json({ napaka: "Pasma ne obstaja." });
   res.json(vPasmo(v));
+});
+
+// ---------- uporabniki ----------
+
+app.post("/api/registracija", (req, res) => {
+  const besedilo = (v) => (typeof v === "string" ? v : "");
+  const ime = besedilo(req.body.ime);
+  const email = besedilo(req.body.email);
+  const geslo = besedilo(req.body.geslo);
+  const napake = {};
+  if (ime.trim().length < 2) napake.ime = "Vnesi svoje ime.";
+  if (!/^\S+@\S+\.\S+$/.test(email)) napake.email = "Vnesi veljaven e-poštni naslov.";
+  if (geslo.length < 8) napake.geslo = "Geslo mora imeti vsaj 8 znakov.";
+  if (!napake.email && db.prepare("SELECT 1 FROM uporabniki WHERE email = ?").get(email.toLowerCase())) {
+    napake.email = "Uporabnik s tem e-poštnim naslovom že obstaja.";
+  }
+  if (Object.keys(napake).length) return res.status(400).json({ napaka: "Registracija ni uspela.", napake });
+
+  const r = db.prepare("INSERT INTO uporabniki (ime, email, geslo_hash) VALUES (?, ?, ?)")
+    .run(ime.trim(), email.toLowerCase(), zgosti(geslo));
+  const id = Number(r.lastInsertRowid);
+  res.status(201).json({
+    zeton: ustvariSejo(id),
+    uporabnik: { id, ime: ime.trim(), email: email.toLowerCase(), vloga: "uporabnik" },
+  });
+});
+
+app.post("/api/prijava", (req, res) => {
+  const { email = "", geslo = "" } = req.body ?? {};
+  const u = db.prepare("SELECT * FROM uporabniki WHERE email = ?").get(String(email).toLowerCase());
+  if (!u || !preveriGeslo(String(geslo), u.geslo_hash)) {
+    return res.status(401).json({ napaka: "Napačen e-poštni naslov ali geslo." });
+  }
+  res.json({
+    zeton: ustvariSejo(u.id),
+    uporabnik: { id: u.id, ime: u.ime, email: u.email, vloga: u.vloga },
+  });
+});
+
+app.post("/api/odjava", (req, res) => {
+  if (req.zeton) db.prepare("DELETE FROM seje WHERE zeton = ?").run(req.zeton);
+  res.status(204).end();
+});
+
+app.get("/api/jaz", zahtevajPrijavo, (req, res) => {
+  res.json(req.uporabnik);
 });
 
 // neznana pot API-ja
