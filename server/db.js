@@ -66,4 +66,19 @@ export function napolni({ prisilno = false } = {}) {
   return pasme.length;
 }
 
+// Vrstico iz tabele pasme pretvori v obliko, ki jo uporablja frontend
+export function vPasmo(v) {
+  return {
+    id: v.id,
+    naziv: v.naziv,
+    kategorija: v.kategorija_id,
+    izvor: v.izvor,
+    teza: v.teza,
+    zivljenjskaDoba: v.zivljenjska_doba ?? "",
+    slika: v.slika,
+    opis: v.opis,
+    lastnosti: Object.fromEntries(LASTNOSTI.map((l) => [l, v[l]])),
+  };
+}
+
 export default db;
