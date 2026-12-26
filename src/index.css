@@ -132,6 +132,8 @@ main.container { flex: 1; padding-top: var(--sp-6); padding-bottom: var(--sp-8);
   transition: background var(--transition), color var(--transition);
 }
 .nav-link:hover { background: var(--c-bg-alt); color: var(--c-text); }
+.nav-odjava { width: 100%; text-align: left; background: none; border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+.nav-odjava .muted { font-weight: 600; }
 .nav-link.active { background: var(--c-primary-light); color: var(--c-primary-dark); box-shadow: inset 4px 0 0 var(--c-primary); }
 
 /* ---------- gumbi ---------- */
