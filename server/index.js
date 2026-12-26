@@ -1,5 +1,6 @@
-// Strežnik za FindMyDog (Express)
+// REST API za FindMyDog (Express + SQLite)
 import express from "express";
+import { napolni } from "./db.js";
 
 // vite.config.js preusmerja /api na ta port
 const PORT = Number(process.env.API_PORT ?? 3001);
@@ -11,6 +12,9 @@ app.use((req, _res, next) => {
   req.body ??= {};
   next();
 });
+
+const dodanih = napolni();
+if (dodanih) console.log(`Baza je bila prazna, dodanih ${dodanih} pasem.`);
 
 // neznana pot API-ja
 app.use("/api", (_req, res) => res.status(404).json({ napaka: "Pot ne obstaja." }));
