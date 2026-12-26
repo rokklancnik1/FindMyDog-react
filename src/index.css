@@ -198,6 +198,33 @@ main.container { flex: 1; padding-top: var(--sp-6); padding-bottom: var(--sp-8);
 .seznam--plus li::before { content: "+"; color: var(--c-success); }
 .seznam--minus li::before { content: "-"; color: var(--c-danger); }
 
+/* ---------- mreža kartic ---------- */
+.grid { display: grid; gap: var(--sp-5); grid-template-columns: 1fr; }
+.card {
+  display: flex; flex-direction: column; background: var(--c-surface); border-radius: var(--radius); overflow: hidden;
+  box-shadow: var(--shadow); text-decoration: none; color: inherit; position: relative;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+.card { border: 1px solid var(--c-border); }
+.card:hover, .card:focus-visible { box-shadow: var(--shadow-lg); border-color: var(--c-primary); color: inherit; }
+.card-img { aspect-ratio: 4 / 3; overflow: hidden; background: var(--c-bg-alt); }
+.card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+.card:hover .card-img img { transform: scale(1.03); }
+.card-rank { position: absolute; top: var(--sp-3); left: var(--sp-3); background: var(--c-text); color: #fff; font-weight: 800; padding: 0.15rem 0.65rem; border-radius: var(--radius-pill); font-size: var(--fs-sm); }
+.card-body { padding: var(--sp-4) var(--sp-4) var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-2); flex: 1; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); }
+.card h3 { font-size: 1.2rem; }
+.card-text { font-size: 0.92rem; color: var(--c-text-soft); }
+
+/* ---------- krog ujemanja in stolpci ---------- */
+.ring {
+  --p: 0; --size: 84px; width: var(--size); height: var(--size); flex-shrink: 0; border-radius: 50%;
+  display: grid; place-items: center; background: conic-gradient(var(--c-accent) calc(var(--p) * 1%), var(--c-bg-alt) 0);
+}
+.ring span { width: calc(var(--size) - 16px); height: calc(var(--size) - 16px); background: #fff; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-head); font-weight: 700; color: var(--c-accent); font-size: calc(var(--size) / 4.6); }
+.ring--sm { --size: 54px; }
+.ring--sm span { width: calc(var(--size) - 12px); height: calc(var(--size) - 12px); }
+
 /* ---------- prazno stanje / 404 ---------- */
 .empty { text-align: center; padding: var(--sp-7) var(--sp-4); }
 .empty h1, .empty h2 { font-size: var(--fs-2xl); margin: var(--sp-3) 0; }
