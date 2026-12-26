@@ -49,6 +49,15 @@ db.exec(`
     uporabnik_id  INTEGER NOT NULL REFERENCES uporabniki(id) ON DELETE CASCADE,
     ustvarjena    TEXT NOT NULL DEFAULT (datetime('now'))
   );
+
+  CREATE TABLE IF NOT EXISTS rezultati (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    uporabnik_id  INTEGER NOT NULL REFERENCES uporabniki(id) ON DELETE CASCADE,
+    odgovori      TEXT NOT NULL,
+    pasma_id      TEXT REFERENCES pasme(id) ON DELETE SET NULL,
+    odstotek      INTEGER,
+    datum         TEXT NOT NULL DEFAULT (datetime('now'))
+  );
 `);
 
 // Ob prvem zagonu bazo napolni z začetnimi podatki iz mape seed
@@ -61,7 +70,7 @@ export function napolni({ prisilno = false } = {}) {
 
   db.exec("BEGIN");
   try {
-    if (prisilno) db.exec("DELETE FROM pasme; DELETE FROM kategorije;");
+    if (prisilno) db.exec("DELETE FROM rezultati; DELETE FROM pasme; DELETE FROM kategorije;");
     const vKat = db.prepare("INSERT INTO kategorije (id, naziv) VALUES (?, ?)");
     for (const k of kategorije) vKat.run(k.id, k.naziv);
 

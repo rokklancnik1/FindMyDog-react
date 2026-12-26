@@ -176,6 +176,28 @@ app.get("/api/jaz", zahtevajPrijavo, (req, res) => {
   res.json(req.uporabnik);
 });
 
+// ---------- rezultati kviza ----------
+
+app.get("/api/rezultati", zahtevajPrijavo, (req, res) => {
+  const vrstice = db.prepare(`
+    SELECT r.id, r.odgovori, r.odstotek, r.datum, r.pasma_id, p.naziv AS pasma_naziv
+    FROM rezultati r LEFT JOIN pasme p ON p.id = r.pasma_id
+    WHERE r.uporabnik_id = ?
+    ORDER BY r.datum DESC, r.id DESC
+    LIMIT 20
+  `).all(req.uporabnik.id);
+  res.json(vrstice.map((v) => ({ ...v, odgovori: JSON.parse(v.odgovori) })));
+});
+
+app.post("/api/rezultati", zahtevajPrijavo, (req, res) => {
+  const { odgovori, pasmaId = null, odstotek = null } = req.body ?? {};
+  if (!odgovori || typeof odgovori !== "object") return res.status(400).json({ napaka: "Manjkajo odgovori." });
+  const pasma = pasmaId && db.prepare("SELECT 1 FROM pasme WHERE id = ?").get(pasmaId) ? pasmaId : null;
+  const r = db.prepare("INSERT INTO rezultati (uporabnik_id, odgovori, pasma_id, odstotek) VALUES (?, ?, ?, ?)")
+    .run(req.uporabnik.id, JSON.stringify(odgovori), pasma, Number.isInteger(odstotek) ? odstotek : null);
+  res.status(201).json({ id: Number(r.lastInsertRowid) });
+});
+
 // neznana pot API-ja
 app.use("/api", (_req, res) => res.status(404).json({ napaka: "Pot ne obstaja." }));
 
