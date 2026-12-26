@@ -100,10 +100,3 @@ export function preberiOdgovore() {
     return null;
   }
 }
-
-export function velikostPasme(pasma) {
-  const v = pasma.lastnosti.velikost;
-  if (v <= 2) return "majhen";
-  if (v === 3) return "srednji";
-  return "velik";
-}
