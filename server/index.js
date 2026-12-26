@@ -200,6 +200,30 @@ app.post("/api/rezultati", zahtevajPrijavo, (req, res) => {
   res.status(201).json({ id: Number(r.lastInsertRowid) });
 });
 
+// ---------- priljubljene pasme ----------
+
+// vrne samo oznake pasem (najnovejše najprej), ostale podatke o pasmah frontend že ima
+app.get("/api/priljubljene", zahtevajPrijavo, (req, res) => {
+  const vrstice = db.prepare("SELECT pasma_id FROM priljubljene WHERE uporabnik_id = ? ORDER BY dodano DESC, rowid DESC")
+    .all(req.uporabnik.id);
+  res.json(vrstice.map((v) => v.pasma_id));
+});
+
+app.put("/api/priljubljene/:pasmaId", zahtevajPrijavo, (req, res) => {
+  if (!db.prepare("SELECT 1 FROM pasme WHERE id = ?").get(req.params.pasmaId)) {
+    return res.status(404).json({ napaka: "Pasma ne obstaja." });
+  }
+  // OR IGNORE: če je pasma že med priljubljenimi, se ne zgodi nič
+  db.prepare("INSERT OR IGNORE INTO priljubljene (uporabnik_id, pasma_id) VALUES (?, ?)")
+    .run(req.uporabnik.id, req.params.pasmaId);
+  res.status(204).end();
+});
+
+app.delete("/api/priljubljene/:pasmaId", zahtevajPrijavo, (req, res) => {
+  db.prepare("DELETE FROM priljubljene WHERE uporabnik_id = ? AND pasma_id = ?").run(req.uporabnik.id, req.params.pasmaId);
+  res.status(204).end();
+});
+
 // neznana pot API-ja
 app.use("/api", (_req, res) => res.status(404).json({ napaka: "Pot ne obstaja." }));
 

@@ -58,6 +58,13 @@ db.exec(`
     odstotek      INTEGER,
     datum         TEXT NOT NULL DEFAULT (datetime('now'))
   );
+
+  CREATE TABLE IF NOT EXISTS priljubljene (
+    uporabnik_id  INTEGER NOT NULL REFERENCES uporabniki(id) ON DELETE CASCADE,
+    pasma_id      TEXT NOT NULL REFERENCES pasme(id) ON DELETE CASCADE,
+    dodano        TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (uporabnik_id, pasma_id)
+  );
 `);
 
 // Ob prvem zagonu bazo napolni z začetnimi podatki iz mape seed

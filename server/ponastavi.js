@@ -1,5 +1,5 @@
 // Ponastavi pasme in kategorije na začetne podatke (npm run db:reset).
-// Uporabniški računi ostanejo, rezultati kvizov se izbrišejo.
+// Uporabniški računi ostanejo, rezultati kvizov in priljubljene pasme se izbrišejo.
 import { napolni } from "./db.js";
 
 const n = napolni({ prisilno: true });
