@@ -6,6 +6,8 @@ import PasmaPodrobnosti from "./pages/PasmaPodrobnosti";
 import PasmaObrazec from "./pages/PasmaObrazec";
 import Kviz from "./pages/Kviz";
 import Rezultati from "./pages/Rezultati";
+import Prijava from "./pages/Prijava";
+import Registracija from "./pages/Registracija";
 import NeObstaja from "./pages/NeObstaja";
 
 export default function App() {
@@ -19,6 +21,8 @@ export default function App() {
         <Route path="pasme/:id/uredi" element={<PasmaObrazec />} />
         <Route path="kviz" element={<Kviz />} />
         <Route path="rezultati" element={<Rezultati />} />
+        <Route path="prijava" element={<Prijava />} />
+        <Route path="registracija" element={<Registracija />} />
         <Route path="*" element={<NeObstaja />} />
       </Route>
     </Routes>
