@@ -9,6 +9,7 @@ const povezave = [
   { to: "/pasme", oznaka: "Pasme", end: true },
   { to: "/pasme/nova", oznaka: "Dodaj pasmo" },
   { to: "/rezultati", oznaka: "Moji rezultati" },
+  { to: "/priljubljene", oznaka: "Priljubljene" },
 ];
 
 export default function Header() {

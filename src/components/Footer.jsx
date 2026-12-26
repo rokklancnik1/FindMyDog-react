@@ -25,6 +25,7 @@ export default function Footer() {
             <li><Link to="/prijava">Prijava</Link></li>
             <li><Link to="/registracija">Registracija</Link></li>
             <li><Link to="/rezultati">Moji rezultati</Link></li>
+            <li><Link to="/priljubljene">Priljubljene pasme</Link></li>
           </ul>
         </nav>
       </div>
