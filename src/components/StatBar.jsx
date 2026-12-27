@@ -1,9 +1,9 @@
 // Stolpec za prikaz lastnosti na lestvici 1–5
-export default function StatBar({ oznaka, vrednost, najvec = 5 }) {
+export default function StatBar({ oznaka, vrednost, najvec = 5, skrijOznako = false }) {
   return (
     <div className="stat-bar">
       <div className="stat-bar-head">
-        <span>{oznaka}</span>
+        {!skrijOznako && <span>{oznaka}</span>}
         <span>
           {vrednost}/{najvec}
         </span>

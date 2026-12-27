@@ -16,6 +16,7 @@ export default function Footer() {
           <ul>
             <li><Link to="/kviz">Kviz</Link></li>
             <li><Link to="/pasme">Pasme</Link></li>
+            <li><Link to="/primerjava">Primerjava pasem</Link></li>
             <li><Link to="/pasme/nova">Dodaj pasmo</Link></li>
           </ul>
         </nav>

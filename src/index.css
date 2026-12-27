@@ -241,6 +241,22 @@ main.container { flex: 1; padding-top: var(--sp-6); padding-bottom: var(--sp-8);
 .card-wrap .card-body { padding-bottom: 60px; }
 .card-wrap .compare-toggle { position: absolute; left: var(--sp-4); bottom: var(--sp-2); }
 
+.compare-add { max-width: 560px; margin: 0 auto var(--sp-4); }
+.compare { overflow-x: auto; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.compare table { width: 100%; min-width: calc(104px + var(--pasem) * 112px); table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+.compare th, .compare td { padding: var(--sp-3) var(--sp-2); text-align: left; vertical-align: middle; border-bottom: 1px solid var(--c-border); }
+.compare tbody tr:last-child > * { border-bottom: 0; }
+.compare thead td { border-bottom: 0; padding-bottom: 0; }
+.compare-names th { vertical-align: top; }
+.compare-names a { display: block; font-family: var(--font-head); font-size: var(--fs-lg); line-height: 1.2; }
+.compare-names .btn { padding: var(--sp-1) 0; border: 0; }
+/* stolpec z oznakami lastnosti ostane viden tudi pri vodoravnem pomiku */
+.compare tr > :first-child { position: sticky; left: 0; z-index: 1; width: 104px; background: var(--c-surface); font-size: var(--fs-sm); color: var(--c-text-soft); }
+.compare thead tr:first-child > :first-child { border-top-left-radius: var(--radius); }
+.compare tbody tr:last-child > :first-child { border-bottom-left-radius: var(--radius); }
+.compare-img { max-width: 320px; aspect-ratio: 4 / 3; border-radius: var(--radius-sm); overflow: hidden; background: var(--c-bg-alt); }
+.compare-img img { width: 100%; height: 100%; object-fit: cover; }
+
 /* ---------- krog ujemanja in stolpci ---------- */
 .ring {
   --p: 0; --size: 84px; width: var(--size); height: var(--size); flex-shrink: 0; border-radius: 50%;
@@ -392,6 +408,12 @@ legend { font-family: var(--font-head); font-weight: 600; padding: 0 var(--sp-2)
   .form-grid { grid-template-columns: 1fr 1fr; }
   .form-grid .span-2 { grid-column: span 2; }
   .form-card { padding: var(--sp-6); }
+  .compare-add { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--sp-3); }
+  .compare th, .compare td { padding: var(--sp-3) var(--sp-4); }
+  .compare tr > :first-child { width: 180px; font-size: var(--fs-base); }
+  /* tabela tu ni preširoka, zato lahko vrstica z imeni pasem ostane pod glavo strani */
+  .compare { overflow: visible; }
+  .compare .compare-names th { position: sticky; top: 64px; z-index: 2; background: var(--c-surface); }
   .options { grid-template-columns: 1fr 1fr; }
   .quiz-hint { display: inline; }
   .reasons { grid-template-columns: 1fr 1fr; }
