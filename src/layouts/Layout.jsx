@@ -1,6 +1,7 @@
 import { Outlet } from "react-router";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import CompareBar from "../components/CompareBar";
 import ScrollToTop from "../components/ScrollToTop";
 import EmptyState from "../components/EmptyState";
 import Button from "../components/Button";
@@ -34,6 +35,7 @@ export default function Layout() {
       <main id="vsebina" className="container" tabIndex={-1}>
         {vsebina}
       </main>
+      <CompareBar />
       <Footer />
     </div>
   );

@@ -257,6 +257,18 @@ main.container { flex: 1; padding-top: var(--sp-6); padding-bottom: var(--sp-8);
 .compare-img { max-width: 320px; aspect-ratio: 4 / 3; border-radius: var(--radius-sm); overflow: hidden; background: var(--c-bg-alt); }
 .compare-img img { width: 100%; height: 100%; object-fit: cover; }
 
+/* vrstica z izbranimi pasmami ostane na dnu zaslona, dokler ne pridemo do noge strani */
+.compare-bar { position: sticky; bottom: 0; z-index: 20; background: var(--c-surface); border-top: 1px solid var(--c-border); box-shadow: 0 -4px 16px rgba(61, 42, 30, 0.12); font-size: var(--fs-sm); font-weight: 700; }
+.compare-bar-inner { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 64px; }
+.compare-bar .tags { display: none; }
+.compare-bar p, .compare-bar-actions { flex-shrink: 0; }
+/* dolga imena skrajšamo, da vrstica ne postane previsoka */
+.compare-bar .tag { display: inline-flex; align-items: center; min-width: 0; padding-right: 0; }
+.compare-bar .tag span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.compare-bar .tag button { flex-shrink: 0; width: 32px; height: 32px; padding: 0; border: 0; background: none; font-size: 1.1rem; line-height: 1; cursor: pointer; }
+.compare-bar .tag button:hover { color: var(--c-danger); }
+.compare-bar-actions { display: flex; align-items: center; gap: var(--sp-2); }
+
 /* ---------- krog ujemanja in stolpci ---------- */
 .ring {
   --p: 0; --size: 84px; width: var(--size); height: var(--size); flex-shrink: 0; border-radius: 50%;
@@ -414,6 +426,7 @@ legend { font-family: var(--font-head); font-weight: 600; padding: 0 var(--sp-2)
   /* tabela tu ni preširoka, zato lahko vrstica z imeni pasem ostane pod glavo strani */
   .compare { overflow: visible; }
   .compare .compare-names th { position: sticky; top: 64px; z-index: 2; background: var(--c-surface); }
+  .compare-bar .tags { display: flex; flex-wrap: nowrap; flex: 1; min-width: 0; }
   .options { grid-template-columns: 1fr 1fr; }
   .quiz-hint { display: inline; }
   .reasons { grid-template-columns: 1fr 1fr; }
