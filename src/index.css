@@ -401,7 +401,7 @@ legend { font-family: var(--font-head); font-weight: 600; padding: 0 var(--sp-2)
 /* ---------- noga ---------- */
 .site-footer { background: var(--c-text); color: #f3e6d8; margin-top: auto; }
 .footer-inner { display: grid; gap: var(--sp-5); padding-top: var(--sp-6); padding-bottom: var(--sp-5); }
-.site-footer .logo { color: #fff; }
+.site-footer .logo { display: inline-flex; color: #fff; }
 .site-footer .logo b { color: var(--c-primary); }
 .footer-text { margin-top: var(--sp-3); opacity: 0.85; max-width: 420px; }
 .site-footer h2 { font-size: 1rem; margin-bottom: var(--sp-2); color: #fff; }
@@ -413,7 +413,8 @@ legend { font-family: var(--font-head); font-weight: 600; padding: 0 var(--sp-2)
    TABLICA (768 px +)
    ========================================================= */
 @media (min-width: 768px) {
-  .container { padding: 0 var(--sp-6); }
+  /* samo levo in desno, da noga obdrži svoj odmik zgoraj in spodaj */
+  .container { padding-left: var(--sp-6); padding-right: var(--sp-6); }
   .grid { grid-template-columns: repeat(2, 1fr); }
   .steps { grid-template-columns: repeat(3, 1fr); }
   .filters { grid-template-columns: 1fr 1fr; align-items: end; }
