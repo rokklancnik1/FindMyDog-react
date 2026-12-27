@@ -30,8 +30,9 @@ druge živali, čas brez nadzora, velikost, alergije, nega, lajanje, namen) in n
 razvrsti pasme po ujemanju. Pri vsaki pasmi izpiše, kaj se ujema in na kaj mora biti uporabnik pozoren.
 
 Poleg kviza aplikacija vsebuje seznam vseh pasem z iskanjem in filtri, stran s podrobnostmi
-pasme, dodajanje, urejanje in brisanje pasem, registracijo in prijavo ter zgodovino rešenih kvizov
-in priljubljene pasme za prijavljene uporabnike. Vsi podatki so shranjeni v bazi.
+pasme, primerjavo 2 ali 3 pasem, dodajanje, urejanje in brisanje pasem, registracijo in prijavo ter
+zgodovino rešenih kvizov in priljubljene pasme za prijavljene uporabnike. Vsi ti podatki so shranjeni
+v bazi, samo izbira pasem za primerjavo se hrani v brskalniku.
 
 ## 2. Tehnologije
 
@@ -75,12 +76,12 @@ FindMyDog-react/
 │   └── seed/               začetni podatki (pasme.json, kategorije.json)
 ├── src/
 │   ├── api.js              vse fetch zahteve na strežnik
-│   ├── context/            PodatkiProvider (pasme, kategorije), AuthProvider (prijava), PriljubljeneProvider
+│   ├── context/            PodatkiProvider (pasme, kategorije), AuthProvider (prijava), PriljubljeneProvider, PrimerjavaProvider
 │   ├── assets/             logo.svg, pes-placeholder.svg
-│   ├── components/         20 komponent
+│   ├── components/         22 komponent
 │   ├── data/               vprašanja kviza in oznake za prikaz (ne spreminjajo se)
 │   ├── layouts/            Layout.jsx (glava, Outlet, noga, nalaganje)
-│   ├── pages/              10 strani
+│   ├── pages/              11 strani
 │   ├── utils/              ujemanje.js (algoritem ujemanja)
 │   ├── App.jsx             definicija poti
 │   ├── main.jsx            vstopna točka
@@ -226,7 +227,7 @@ Na strani React so vse zahteve v datoteki `src/api.js`. Funkcija `zahteva()` dod
 
 Ob zagonu aplikacije `AuthProvider` s klicem `GET /api/jaz` preveri, ali je shranjeni žeton še veljaven.
 
-Brez prijave lahko uporabnik brska po pasmah in rešuje kviz. Za dodajanje, urejanje in brisanje
+Brez prijave lahko uporabnik brska po pasmah, jih primerja in rešuje kviz. Za dodajanje, urejanje in brisanje
 pasem ter za shranjevanje rezultatov in priljubljenih pasem v bazo mora biti prijavljen.
 
 ## 7. Usmerjanje (React Router)
@@ -243,6 +244,7 @@ Vse poti so definirane v `src/App.jsx` in gnezdene v skupno postavitev `Layout` 
 | `/kviz` | `Kviz` | vprašanja |
 | `/rezultati` | `Rezultati` | rezultati zadnjega kviza in zgodovina kvizov |
 | `/priljubljene` | `Priljubljene` | priljubljene pasme (samo prijavljeni) |
+| `/primerjava` | `Primerjava` | tabela z lastnostmi 2 ali 3 izbranih pasem |
 | `/prijava` | `Prijava` | prijava |
 | `/registracija` | `Registracija` | registracija |
 | `*` | `NeObstaja` | stran 404 |
@@ -263,6 +265,7 @@ zapomni, kam se vrniti (`state.nazaj`).
 | `PodatkiProvider` | `usePodatki()` | `pasme`, `kategorije`, `nalaganje`, `napaka`, `osvezi()` |
 | `AuthProvider` | `useAuth()` | `uporabnik`, `preverjanje`, `prijava()`, `registracija()`, `odjava()` |
 | `PriljubljeneProvider` | `usePriljubljene()` | `priljubljene`, `nalozeno`, `napaka`, `nastavi()` |
+| `PrimerjavaProvider` | `usePrimerjava()` | `izbrane`, `najvec`, `polno`, `jeIzbrana()`, `dodaj()`, `odstrani()`, `pocisti()` |
 
 `PodatkiProvider` ob zagonu naloži vse pasme in kategorije (kviz potrebuje vse pasme naenkrat).
 Po vsaki spremembi (dodajanje, urejanje, brisanje) se pokliče `osvezi()`. Med nalaganjem `Layout`
@@ -272,6 +275,10 @@ prikaže »Nalagam podatke iz baze...«, če strežnik ne odgovori, pa sporočil
 spremeni hkrati. Ob kliku na srček `nastavi()` najprej pošlje zahtevo na strežnik, srček pa se
 spremeni šele, ko strežnik potrdi, da je sprememba shranjena.
 
+`PrimerjavaProvider` hrani pasme, izbrane za primerjavo (največ 3). Njihove oznake se shranijo v
+`localStorage`, zato izbira ostane po osvežitvi strani in deluje brez prijave. Če je bila izbrana pasma
+medtem izbrisana iz baze, se izpusti.
+
 ### Ponovno uporabne komponente (podatke dobijo prek props)
 
 | Komponenta | Props | Opis |
@@ -279,6 +286,7 @@ spremeni šele, ko strežnik potrdi, da je sprememba shranjena.
 | `Button` | `children`, `to`, `variant` (`primary`, `ghost`, `danger`, `link`), `size` (`sm`, `lg`), `block`, `type` | Gumb. Če dobi `to`, se izriše kot povezava (`Link`). |
 | `BreedCard` | `pasma`, `odstotek`, `uvrstitev`, `besedilo` | Kartica pasme v mreži. |
 | `FavoriteButton` | `pasma`, `napis` | Srček za priljubljene. Z `napis` je gumb z besedilom. Neprijavljenega uporabnika pošlje na prijavo. |
+| `CompareToggle` | `pasma` | Kljukica »Primerjaj«. Ko so izbrane 3 pasme, so ostale kljukice onemogočene. |
 | `BreedImage` | `src`, `alt`, `className`, `eager` | Slika pasme. Če slike ni ali se ne naloži, prikaže nadomestno. |
 | `InputField` | `id`, `label`, `error`, `hint`, `required`, `as` | Vnosno polje z oznako, namigom in prostorom za napako. |
 | `SelectField` | `id`, `label`, `options`, `placeholder`, `error`, `required` | Spustni seznam z oznako. |
@@ -287,7 +295,7 @@ spremeni šele, ko strežnik potrdi, da je sprememba shranjena.
 | `Section` | `title`, `className`, `children` | Razdelek strani z naslovom. |
 | `EmptyState` | `naslov`, `naslovniNivo`, `children` | Prikaz, ko ni podatkov. |
 | `MatchRing` | `odstotek`, `size` | Krog z odstotkom ujemanja. |
-| `StatBar` | `oznaka`, `vrednost`, `najvec` | Stolpec za lastnost na lestvici 1–5. |
+| `StatBar` | `oznaka`, `vrednost`, `najvec`, `skrijOznako` | Stolpec za lastnost na lestvici 1–5. V tabeli s primerjavo je oznaka skrita, ker je že v prvem stolpcu. |
 | `Tag` | `children` | Majhna oznaka. |
 | `SearchFilter` | `filtri`, `onChange` | Iskalno polje in filtri. |
 | `QuizOption` | `moznost`, `stevilka`, `izbrana`, `onIzberi` | En odgovor pri vprašanju. |
@@ -301,6 +309,14 @@ spremeni šele, ko strežnik potrdi, da je sprememba shranjena.
 | `Footer` | Noga s povezavami. |
 | `Logo` | Logotip, ki vodi na domačo stran. |
 | `ScrollToTop` | Ob menjavi strani pomakne okno na vrh. |
+| `CompareBar` | Vrstica na dnu zaslona z izbranimi pasmami in gumbom »Primerjaj«. Na straneh `/primerjava` in `/kviz` je skrita. |
+
+### Primerjava pasem
+
+Stran `Primerjava` iz izbranih pasem sestavi seznam vrstic. Vsaka vrstica ima oznako in po eno vrednost
+za vsako pasmo, zato ista koda izriše 2 ali 3 stolpce. Možnost »Pokaži samo razlike« s `filter` pusti
+samo vrstice, v katerih se vsaj ena vrednost razlikuje od prve. Če je uporabnik že rešil kviz, je na
+vrhu še odstotek ujemanja, ki ga izračuna isti algoritem kot pri rezultatih (poglavje 9).
 
 ## 9. Algoritem ujemanja
 
@@ -369,6 +385,9 @@ Slog je napisan po pristopu **mobile-first**:
 | od 1024 px | vidna navigacija, mreža v 3 stolpcih, naslovna stran in podrobnosti v 2 stolpcih |
 | od 1280 px | seznam pasem v 4 stolpcih |
 
+Tabela s primerjavo se na telefonu pomika vodoravno, stolpec z oznakami lastnosti pa ostane na mestu.
+Od 768 px naprej se vidi cela, vrstica z imeni pasem pa ob pomikanju navzdol ostane pod glavo strani.
+
 ## 12. Dostopnost
 
 - Semantični elementi: `header`, `nav`, `main`, `footer`, `section`, `article`, `figure`, `dl`.
@@ -378,6 +397,7 @@ Slog je napisan po pristopu **mobile-first**:
 - Sporočila obrazcev imajo `role="alert"` oziroma `role="status"`, število zadetkov pri iskanju `aria-live`.
 - Potrditev brisanja ima `role="alertdialog"`.
 - Odgovori v kvizu so gumbi z `aria-pressed`, kviz se rešuje tudi s tipkami 1–4.
+- Primerjava je prava tabela (`table`, `th` s `scope`), izbira pasem pa so navadna potrditvena polja.
 - Vidni okvir ob fokusu (`:focus-visible`), upoštevan `prefers-reduced-motion`.
 
 ## 13. Testiranje
@@ -397,6 +417,9 @@ Slog je napisan po pristopu **mobile-first**:
 | Stran »Moje priljubljene pasme« | prikaže shranjene pasme, klik na srček pasmo odstrani |
 | Srček brez prijave | preusmeritev na prijavo |
 | Priljubljene dveh uporabnikov | vsak vidi samo svoje |
+| Izbira 3 pasem za primerjavo | ostale kljukice so onemogočene, po osvežitvi strani izbira ostane |
+| »Pokaži samo razlike« | skrije vrstice, v katerih imajo vse izbrane pasme enako vrednost |
+| Primerjava z neobstoječo pasmo ali pokvarjenim zapisom v brskalniku | pasma se izpusti, stran deluje |
 | Odjava | žeton izbrisan, v glavi spet »Prijava«, srčki so prazni |
 | Neprijavljen uporabnik na `/pasme/nova` | prikaže se poziv k prijavi |
 | Napačno geslo | »Napačen e-poštni naslov ali geslo.« |
@@ -415,7 +438,6 @@ Načrtovano:
 
 - administratorska vloga (samo administrator ureja in briše pasme),
 - potek seje po določenem času,
-- primerjava pasem,
 - nalaganje lastnih fotografij.
 
 ## 15. Posnetki zaslona
@@ -443,6 +465,10 @@ Načrtovano:
 **Priljubljene pasme**
 
 ![Priljubljene pasme](slike/10-priljubljene.jpg)
+
+**Primerjava pasem**
+
+![Primerjava pasem](slike/11-primerjava.jpg)
 
 **Obrazec za dodajanje pasme z napakami**
 

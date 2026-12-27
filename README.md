@@ -33,11 +33,11 @@ Narejeno:
 - [x] registracija in prijava (zgoščena gesla, seje z žetonom)
 - [x] shranjevanje rezultatov kviza in zgodovina kvizov za prijavljene uporabnike
 - [x] priljubljene pasme (srček na kartici, seznam na svoji strani)
+- [x] primerjava 2 ali 3 pasem v tabeli, tudi brez prijave
 
 Načrtovano:
 
 - [ ] administratorska vloga (samo administrator ureja in briše pasme)
-- [ ] primerjava pasem
 - [ ] nalaganje lastnih fotografij
 
 ## Strani
@@ -52,6 +52,7 @@ Načrtovano:
 | `/kviz` | Kviz | vprašanja o načinu življenja |
 | `/rezultati` | Rezultati | najbolj in najmanj primerne pasme, zgodovina kvizov |
 | `/priljubljene` | Priljubljene | shranjene pasme (samo prijavljeni) |
+| `/primerjava` | Primerjava | lastnosti 2 ali 3 pasem ena ob drugi |
 | `/prijava` | Prijava | obrazec za prijavo |
 | `/registracija` | Registracija | obrazec za registracijo |
 | `*` | 404 | stran za neobstoječe naslove |
@@ -66,7 +67,7 @@ server/           backend
 └── seed/         začetni podatki za bazo (pasme, kategorije)
 src/              frontend
 ├── api.js        zahteve na strežnik
-├── context/      globalno stanje (podatki iz baze, prijavljeni uporabnik, priljubljene)
+├── context/      globalno stanje (podatki iz baze, prijavljeni uporabnik, priljubljene, primerjava)
 ├── components/   komponente (Button, BreedCard, InputField, Header ...)
 ├── data/         vprašanja kviza in oznake za prikaz
 ├── layouts/      skupna postavitev (Layout z glavo, nogo in Outlet)
