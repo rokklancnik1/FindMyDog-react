@@ -233,6 +233,14 @@ main.container { flex: 1; padding-top: var(--sp-6); padding-bottom: var(--sp-8);
 .favorite-btn--icon:focus-visible { border-radius: 50%; }
 .favorite-error { background: var(--c-danger-bg); color: var(--c-danger); font-size: var(--fs-sm); font-weight: 700; padding: var(--sp-1) var(--sp-2); border-radius: var(--radius-sm); }
 
+/* ---------- primerjava pasem ---------- */
+.compare-toggle { position: relative; display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; font-size: var(--fs-sm); font-weight: 700; cursor: pointer; }
+.compare-toggle input { width: 20px; height: 20px; margin: 0; accent-color: var(--c-primary-dark); cursor: inherit; }
+.compare-toggle:has(input:disabled) { opacity: 0.55; cursor: not-allowed; }
+/* na kartici je kljukica spodaj levo, zato ima vsebina kartice zanjo prazen prostor */
+.card-wrap .card-body { padding-bottom: 60px; }
+.card-wrap .compare-toggle { position: absolute; left: var(--sp-4); bottom: var(--sp-2); }
+
 /* ---------- krog ujemanja in stolpci ---------- */
 .ring {
   --p: 0; --size: 84px; width: var(--size); height: var(--size); flex-shrink: 0; border-radius: 50%;

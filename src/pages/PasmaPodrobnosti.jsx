@@ -10,6 +10,7 @@ import MatchRing from "../components/MatchRing";
 import Button from "../components/Button";
 import BreedCard from "../components/BreedCard";
 import FavoriteButton from "../components/FavoriteButton";
+import CompareToggle from "../components/CompareToggle";
 import Section from "../components/Section";
 import EmptyState from "../components/EmptyState";
 import FormMessage from "../components/FormMessage";
@@ -73,8 +74,9 @@ export default function PasmaPodrobnosti() {
             {ujemanje && <MatchRing odstotek={ujemanje.odstotek} />}
           </div>
           <p className="detail-lead">{pasma.opis}</p>
-          <div className="mb">
+          <div className="winner-actions mb">
             <FavoriteButton key={pasma.id} pasma={pasma} napis />
+            <CompareToggle pasma={pasma} />
           </div>
 
           <dl className="facts">

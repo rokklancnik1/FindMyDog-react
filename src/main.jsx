@@ -6,6 +6,7 @@ import App from "./App.jsx";
 import PodatkiProvider from "./context/PodatkiProvider.jsx";
 import AuthProvider from "./context/AuthProvider.jsx";
 import PriljubljeneProvider from "./context/PriljubljeneProvider.jsx";
+import PrimerjavaProvider from "./context/PrimerjavaProvider.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -13,7 +14,9 @@ createRoot(document.getElementById("root")).render(
       <AuthProvider>
         <PodatkiProvider>
           <PriljubljeneProvider>
-            <App />
+            <PrimerjavaProvider>
+              <App />
+            </PrimerjavaProvider>
           </PriljubljeneProvider>
         </PodatkiProvider>
       </AuthProvider>

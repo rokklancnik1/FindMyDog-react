@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import BreedImage from "./BreedImage";
+import CompareToggle from "./CompareToggle";
 import FavoriteButton from "./FavoriteButton";
 import MatchRing from "./MatchRing";
 import Tag from "./Tag";
@@ -31,6 +32,7 @@ export default function BreedCard({ pasma, odstotek, uvrstitev, besedilo }) {
         </div>
       </Link>
       <FavoriteButton pasma={pasma} />
+      <CompareToggle pasma={pasma} />
     </div>
   );
 }
